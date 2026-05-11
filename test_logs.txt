@@ -1,0 +1,10 @@
+Exception in thread "main" java.lang.NullPointerException
+  at com.example.UserService.fetchUser(UserService.java:45)
+  at com.example.UserController.getUser(UserController.java:20)
+  at java.base/java.lang.Thread.run(Thread.java:820)
+
+Caused by: java.sql.SQLException: Connection refused
+  at com.mysql.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:2309)
+  at com.mysql.jdbc.ConnectionImpl.(ConnectionImpl.java:79)
+  at com.mysql.jdbc.NonRegisteringDriver.connect(NonRegisteringDriver.java:285)
+

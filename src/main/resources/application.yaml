@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: Intelligent Log Summarizer API
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  api-endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent
+
+logging:
+  level:
+    com.nj.ilsa: INFO
+

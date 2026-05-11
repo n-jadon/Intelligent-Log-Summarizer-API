@@ -1,0 +1,1 @@
+use Java 17, Spring Boot 4, and prefer constructor injection over field injection
