@@ -1,9 +1,10 @@
 package com.nj.ilsa.dto.gemini;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.google.gson.annotations.SerializedName;
+import lombok.*;
+
 import java.util.List;
+import java.util.Map;
 
 /**
  * DTO for Gemini API request structure
@@ -13,6 +14,9 @@ import java.util.List;
 @AllArgsConstructor
 public class GeminiRequest {
     private List<Content> contents;
+
+    @SerializedName("generationConfig")
+    private GenerationConfig generationConfig;
 
     @Data
     @NoArgsConstructor
@@ -27,5 +31,36 @@ public class GeminiRequest {
             private String text;
         }
     }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class GenerationConfig {
+        @SerializedName("response_mime_type")
+        private String responseMimeType;
+
+        @SerializedName("response_schema")
+        private ResponseSchema responseSchema;
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SchemaProperty {
+        private String type;
+        private String description;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ResponseSchema {
+        private String type;
+        private Map<String, SchemaProperty> properties;
+        private List<String> required;
+        private ResponseSchema items; // NEW: Required for defining Array types
+    }
+
 }
 

@@ -69,33 +69,48 @@ public class LogSummarizerService {
      */
     private String buildPrompt(String logContent) {
         return """
-                Analyze the following application logs or stack trace and provide:
-                1. Root Cause: Brief explanation of what caused the error
-                2. Suggested Fix: Concrete steps to fix the issue
-                
-                Provide ONLY valid JSON output in this exact format (no markdown, no extra text):
-                {
-                  "rootCause": "description of root cause",
-                  "suggestedFix": "concrete steps to fix",
-                  "summary": "brief overall summary"
-                }
-                
+                You are an expert DevOps engineer analyzing system logs.
+                Analyze the following application logs or stack trace and extract the root cause, a suggested fix, and a brief summary.
+
                 Logs to analyze:
                 """ + logContent;
     }
 
     /**
-     * Creates a Gemini API request object
+     * Creates a Gemini API request object with Strict Response Schemas
      */
     private GeminiRequest createGeminiRequest(String prompt) {
+        // 1. Set up the text payload
         GeminiRequest.Content.Part part = new GeminiRequest.Content.Part();
         part.setText(prompt);
 
         GeminiRequest.Content content = new GeminiRequest.Content();
         content.setParts(List.of(part));
 
+        // 2. Define the exact JSON Schema properties
+        GeminiRequest.SchemaProperty rootCauseProp = new GeminiRequest.SchemaProperty("STRING", "Brief explanation of what caused the error");
+        GeminiRequest.SchemaProperty suggestedFixProp = new GeminiRequest.SchemaProperty("STRING", "Concrete steps to fix the issue");
+        GeminiRequest.SchemaProperty summaryProp = new GeminiRequest.SchemaProperty("STRING", "Brief overall summary");
+
+        // 3. Build the Schema Object
+        GeminiRequest.ResponseSchema schema = new GeminiRequest.ResponseSchema();
+        schema.setType("OBJECT");
+        schema.setProperties(java.util.Map.of(
+                "rootCause", rootCauseProp,
+                "suggestedFix", suggestedFixProp,
+                "summary", summaryProp
+        ));
+        schema.setRequired(List.of("rootCause", "suggestedFix", "summary"));
+
+        // 4. Configure Generation Settings
+        GeminiRequest.GenerationConfig config = new GeminiRequest.GenerationConfig();
+        config.setResponseMimeType("application/json");
+        config.setResponseSchema(schema);
+
+        // 5. Assemble final request
         GeminiRequest request = new GeminiRequest();
         request.setContents(List.of(content));
+        request.setGenerationConfig(config);
 
         return request;
     }
